@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vidyapath — Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Instrument+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & TOKENS ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink-900:#0d0f14;
+  --ink-800:#1a1d26;
+  --ink-700:#252835;
+  --ink-600:#363a4e;
+  --ink-400:#6b7089;
+  --ink-300:#9196ae;
+  --ink-200:#c4c7d6;
+  --ink-100:#e8eaf0;
+  --ink-50:#f4f5f8;
+  --ink-0:#ffffff;
+
+  --jade-900:#0b2818;
+  --jade-800:#12432a;
+  --jade-700:#1a5e3c;
+  --jade-600:#227a4e;
+  --jade-500:#2d9966;
+  --jade-400:#45b880;
+  --jade-300:#72cca0;
+  --jade-200:#a8dec2;
+  --jade-100:#d5f0e4;
+  --jade-50:#edf9f3;
+
+  --amber-600:#b45309;
+  --amber-400:#d97706;
+  --amber-200:#fcd34d;
+  --amber-100:#fef3c7;
+  --amber-50:#fffbeb;
+
+  --red-600:#b91c1c;
+  --red-400:#ef4444;
+  --red-100:#fee2e2;
+  --red-50:#fef2f2;
+
+  --blue-600:#1d4ed8;
+  --blue-400:#3b82f6;
+  --blue-100:#dbeafe;
+  --blue-50:#eff6ff;
+
+  --ff-display:'Playfair Display',Georgia,serif;
+  --ff-body:'Instrument Sans',system-ui,sans-serif;
+  --ff-mono:'JetBrains Mono',monospace;
+
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:16px;
+  --r-xl:22px;
+  --r-2xl:32px;
+
+  --shadow-sm:0 1px 3px rgba(13,15,20,.08),0 1px 2px rgba(13,15,20,.05);
+  --shadow-md:0 4px 12px rgba(13,15,20,.1),0 2px 6px rgba(13,15,20,.06);
+  --shadow-lg:0 12px 32px rgba(13,15,20,.14),0 4px 12px rgba(13,15,20,.08);
+  --shadow-xl:0 24px 56px rgba(13,15,20,.18),0 8px 24px rgba(13,15,20,.1);
+
+  --border:1px solid var(--ink-100);
+  --border-dark:1px solid var(--ink-600);
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--ff-body);
+  background:var(--ink-50);
+  color:var(--ink-800);
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── DOC SHELL ──────────────────────────────────────────────────── */
+.doc-cover{
+  background:var(--ink-900);
+  color:var(--ink-0);
+  padding:80px 72px;
+  position:relative;
+  overflow:hidden;
+  page-break-after:always;
+}
+.doc-cover::before{
+  content:'';position:absolute;top:-120px;right:-80px;
+  width:520px;height:520px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(45,153,102,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.doc-cover::after{
+  content:'';position:absolute;bottom:-100px;left:-60px;
+  width:400px;height:400px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(69,184,128,.10) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cover-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--ff-mono);font-size:11px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--jade-400);
+  border:1px solid rgba(45,153,102,.3);
+  padding:6px 14px;border-radius:100px;
+  margin-bottom:40px;
+}
+.cover-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--jade-400);display:block}
+.cover-title{
+  font-family:var(--ff-display);
+  font-size:64px;font-weight:700;
+  line-height:1.05;letter-spacing:-2px;
+  color:var(--ink-0);
+  margin-bottom:8px;
+}
+.cover-title span{color:var(--jade-400)}
+.cover-sub{
+  font-size:20px;font-weight:300;color:var(--ink-300);
+  margin-bottom:60px;letter-spacing:.3px;
+}
+.cover-meta{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:32px;
+  padding-top:48px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.meta-item label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--ink-400);display:block;margin-bottom:6px;
+}
+.meta-item p{font-size:14px;color:var(--ink-200);font-weight:400}
+.meta-item strong{font-size:16px;color:var(--ink-0);font-weight:500}
+
+/* ── PAGE STRUCTURE ─────────────────────────────────────────────── */
+.section-divider{
+  background:var(--ink-800);
+  color:var(--ink-0);
+  padding:56px 72px;
+  display:flex;align-items:center;gap:20px;
+}
+.section-divider .num{
+  font-family:var(--ff-display);font-size:80px;font-weight:700;
+  color:rgba(255,255,255,.06);line-height:1;letter-spacing:-4px;
+  margin-right:4px;
+}
+.section-divider .info{}
+.section-divider .info label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--jade-400);display:block;margin-bottom:8px;
+}
+.section-divider .info h2{
+  font-family:var(--ff-display);font-size:36px;font-weight:600;
+  letter-spacing:-1px;color:var(--ink-0);line-height:1.15;
+}
+.section-divider .info p{font-size:14px;color:var(--ink-400);margin-top:8px;max-width:480px}
+
+.page{
+  max-width:1240px;
+  margin:0 auto;
+  padding:64px 72px;
+}
+.page + .page{border-top:1px solid var(--ink-100)}
+
+/* ── TYPOGRAPHY ─────────────────────────────────────────────────── */
+.page-label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--jade-600);
+  display:block;margin-bottom:10px;
+}
+.page-title{
+  font-family:var(--ff-display);font-size:32px;font-weight:600;
+  letter-spacing:-1px;color:var(--ink-900);line-height:1.2;
+  margin-bottom:8px;
+}
+.page-desc{
+  font-size:14px;color:var(--ink-400);line-height:1.65;
+  max-width:600px;margin-bottom:40px;
+}
+h4{font-size:13px;font-weight:600;color:var(--ink-800);margin-bottom:12px;letter-spacing:.1px}
+.caption{font-size:11px;color:var(--ink-300);letter-spacing:.3px}
+
+/* ── SCREEN FRAME ───────────────────────────────────────────────── */
+.screen-wrap{
+  background:var(--ink-100);
+  border-radius:var(--r-2xl);
+  padding:16px;
+  box-shadow:var(--shadow-xl);
+  margin-bottom:40px;
+}
+.screen-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:12px;padding:0 4px;
+}
+.dot-row{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.url-bar{
+  flex:1;background:var(--ink-0);border-radius:100px;
+  padding:5px 14px;font-family:var(--ff-mono);font-size:10px;
+  color:var(--ink-400);letter-spacing:.3px;border:var(--border);
+}
+.screen{border-radius:var(--r-xl);overflow:hidden;background:var(--ink-0);box-shadow:var(--shadow-md)}
+
+/* ── SCREEN: ONBOARDING ─────────────────────────────────────────── */
+.ob-shell{display:grid;grid-template-columns:1fr 1fr;min-height:640px}
+.ob-left{
+  background:var(--ink-900);padding:60px 52px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.ob-left::before{
+  content:'';position:absolute;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,153,102,.15) 0%,transparent 70%);
+  top:-60px;right:-60px;
+}
+.ob-geo{
+  position:absolute;bottom:0;left:0;right:0;
+  height:200px;overflow:hidden;
+}
+.ob-geo svg{width:100%;height:100%;opacity:.06}
+.ob-logo{display:flex;align-items:center;gap:10px}
+.ob-logo-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--jade-500);
+  display:flex;align-items:center;justify-content:center;
+}
+.ob-logo-mark svg{width:20px;height:20px;fill:#fff}
+.ob-logo-text{font-family:var(--ff-display);font-size:18px;color:#fff;font-weight:600;letter-spacing:-.5px}
+.ob-logo-text span{color:var(--jade-400)}
+.ob-hero-text{position:relative;z-index:1}
+.ob-hero-text h1{
+  font-family:var(--ff-display);font-size:42px;font-weight:700;
+  color:#fff;line-height:1.1;letter-spacing:-1.5px;
+  margin-bottom:18px;
+}
+.ob-hero-text h1 em{color:var(--jade-400);font-style:normal}
+.ob-hero-text p{font-size:14px;color:rgba(255,255,255,.45);line-height:1.7}
+.ob-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  position:relative;z-index:1;
+}
+.ob-stat{border-top:1px solid rgba(255,255,255,.08);padding-top:16px}
+.ob-stat .val{font-family:var(--ff-display);font-size:26px;font-weight:700;color:#fff;letter-spacing:-1px}
+.ob-stat .lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px}
+
+.ob-right{background:var(--ink-0);padding:60px 52px;display:flex;flex-direction:column;justify-content:center}
+.ob-form-label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--jade-600);
+  display:block;margin-bottom:6px;
+}
+.ob-form h2{
+  font-family:var(--ff-display);font-size:28px;font-weight:600;
+  color:var(--ink-900);letter-spacing:-.8px;margin-bottom:6px;
+}
+.ob-form .hint{font-size:13px;color:var(--ink-400);margin-bottom:36px}
+.field-group{margin-bottom:20px}
+.field-group label{font-size:12px;font-weight:500;color:var(--ink-600);display:block;margin-bottom:6px}
+.field-group input,.field-group select{
+  width:100%;border:1px solid var(--ink-200);border-radius:var(--r-md);
+  padding:11px 14px;font-family:var(--ff-body);font-size:13px;color:var(--ink-800);
+  background:var(--ink-0);outline:none;transition:border .15s;
+}
+.field-group input:focus,.field-group select:focus{border-color:var(--jade-500)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.role-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.role-pill{
+  padding:8px 16px;border-radius:100px;border:1px solid var(--ink-200);
+  font-size:12px;color:var(--ink-600);cursor:pointer;transition:all .15s;
+}
+.role-pill.sel{background:var(--jade-50);border-color:var(--jade-400);color:var(--jade-700);font-weight:500}
+.btn-primary{
+  width:100%;background:var(--ink-900);color:#fff;
+  border:none;border-radius:var(--r-md);padding:13px;
+  font-family:var(--ff-body);font-size:14px;font-weight:500;
+  cursor:pointer;margin-top:24px;letter-spacing:.2px;
+}
+.btn-primary:hover{background:var(--jade-700)}
+.ob-divider{text-align:center;font-size:12px;color:var(--ink-300);margin:16px 0;position:relative}
+.ob-divider::before,.ob-divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--ink-100)}
+.ob-divider::before{left:0}.ob-divider::after{right:0}
+
+/* ── SCREEN: STUDENT DASHBOARD ──────────────────────────────────── */
+.dash-shell{display:grid;grid-template-columns:240px 1fr;min-height:700px}
+.sidebar-dark{
+  background:var(--ink-900);padding:28px 18px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.sd-brand{display:flex;align-items:center;gap:9px;padding:0 6px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sd-mark{width:30px;height:30px;border-radius:8px;background:var(--jade-500);display:flex;align-items:center;justify-content:center}
+.sd-mark svg{width:16px;height:16px;fill:#fff}
+.sd-name{font-family:var(--ff-display);font-size:15px;color:#fff;font-weight:600;letter-spacing:-.3px}
+.sd-name small{display:block;font-family:var(--ff-body);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:400;margin-top:1px}
+
+.sd-group-label{font-family:var(--ff-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.22);padding:14px 8px 6px;display:block}
+.sd-nav{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;
+  border-radius:var(--r-md);cursor:pointer;
+  font-size:12.5px;color:rgba(255,255,255,.45);transition:all .15s;
+}
+.sd-nav:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.sd-nav.active{background:rgba(45,153,102,.15);color:var(--jade-400)}
+.sd-nav svg{width:14px;height:14px;flex-shrink:0;opacity:.7}
+.sd-nav.active svg{opacity:1}
+.sd-badge{
+  margin-left:auto;background:rgba(45,153,102,.2);
+  color:var(--jade-300);font-size:9px;
+  padding:2px 7px;border-radius:100px;font-weight:500;
+}
+
+.sd-offline-status{
+  margin-top:auto;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r-md);padding:14px;
+}
+.sd-offline-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sd-offline-dot{width:7px;height:7px;border-radius:50%;background:var(--jade-400);flex-shrink:0}
+.sd-offline-title{font-size:12px;color:rgba(255,255,255,.7);font-weight:500}
+.sd-offline-detail{font-size:11px;color:rgba(255,255,255,.3);line-height:1.5}
+.sd-sync-bar{height:2px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:10px;overflow:hidden}
+.sd-sync-fill{width:78%;height:100%;background:var(--jade-500);border-radius:2px}
+
+.sd-user{
+  display:flex;align-items:center;gap:9px;
+  padding:12px 10px;margin-top:10px;
+  border-top:1px solid rgba(255,255,255,.05);
+}
+.sd-avatar{
+  width:30px;height:30px;border-radius:50%;background:var(--jade-700);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--jade-200);flex-shrink:0;
+}
+.sd-user-info .n{font-size:12px;color:rgba(255,255,255,.75);font-weight:500}
+.sd-user-info .g{font-family:var(--ff-mono);font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.5px}
+
+/* main dashboard */
+.dash-main{background:var(--ink-50);padding:28px 32px;overflow:hidden}
+.dash-topbar{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.dash-greeting h2{font-family:var(--ff-display);font-size:22px;font-weight:600;color:var(--ink-900);letter-spacing:-.6px;line-height:1.2}
+.dash-greeting p{font-size:12px;color:var(--ink-400);margin-top:3px}
+.dash-topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.search-field{
+  display:flex;align-items:center;gap:8px;
+  background:var(--ink-0);border:1px solid var(--ink-200);
+  border-radius:100px;padding:7px 14px;
+}
+.search-field svg{width:13px;height:13px;color:var(--ink-300)}
+.search-field span{font-size:12px;color:var(--ink-300)}
+.lang-switcher{
+  display:flex;align-items:center;gap:6px;
+  background:var(--ink-0);border:1px solid var(--ink-200);
+  border-radius:100px;padding:7px 12px;
+  font-family:var(--ff-mono);font-size:10px;color:var(--ink-500);letter-spacing:.8px;
+}
+.top-avatar{width:32px;height:32px;border-radius:50%;background:var(--jade-600);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.kpi-card{background:var(--ink-0);border-radius:var(--r-lg);padding:16px 18px;border:1px solid var(--ink-100)}
+.kpi-label{font-family:var(--ff-mono);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-400);margin-bottom:8px}
+.kpi-val{font-family:var(--ff-display);font-size:26px;font-weight:700;color:var(--ink-900);letter-spacing:-1px;line-height:1}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:10px;margin-top:6px;color:var(--jade-600);background:var(--jade-50);padding:2px 8px;border-radius:100px;border:1px solid var(--jade-100)}
+
+.continue-section h4{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-400);font-family:var(--ff-mono);margin-bottom:12px}
+.continue-card{
+  background:var(--ink-0);border-radius:var(--r-lg);padding:18px 20px;
+  display:flex;align-items:center;gap:16px;border:1px solid var(--ink-100);
+  margin-bottom:20px;
+}
+.cont-badge{
+  width:52px;height:52px;border-radius:var(--r-md);
+  background:var(--jade-50);border:1px solid var(--jade-100);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.cont-badge svg{width:24px;height:24px;stroke:var(--jade-600);fill:none;stroke-width:1.5}
+.cont-info{flex:1;min-width:0}
+.cont-info .title{font-size:13.5px;font-weight:500;color:var(--ink-900)}
+.cont-info .sub{font-size:11px;color:var(--ink-400);margin-top:2px;margin-bottom:10px}
+.prog-bar{height:3px;background:var(--ink-100);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:var(--jade-500)}
+.prog-label{font-size:10px;color:var(--ink-400);margin-top:5px}
+.cont-play{
+  width:34px;height:34px;border-radius:50%;background:var(--ink-900);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.cont-play svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+
+.subjects-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.subj-card{
+  background:var(--ink-0);border-radius:var(--r-lg);padding:14px 16px;
+  border:1px solid var(--ink-100);
+}
+.subj-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.subj-icon{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.subj-icon svg{width:16px;height:16px;stroke-width:1.5;fill:none}
+.si-jade{background:var(--jade-50)}.si-jade svg{stroke:var(--jade-600)}
+.si-amber{background:var(--amber-50)}.si-amber svg{stroke:var(--amber-600)}
+.si-blue{background:var(--blue-50)}.si-blue svg{stroke:var(--blue-600)}
+.si-red{background:var(--red-50)}.si-red svg{stroke:var(--red-600)}
+.subj-title{font-size:13px;font-weight:500;color:var(--ink-800)}
+.dl-pill{
+  margin-left:auto;display:flex;align-items:center;gap:4px;
+  font-family:var(--ff-mono);font-size:9px;letter-spacing:.5px;
+  background:var(--jade-50);color:var(--jade-700);
+  padding:3px 8px;border-radius:100px;border:1px solid var(--jade-100);
+}
+.dl-pill.pending{background:var(--amber-50);color:var(--amber-600);border-color:var(--amber-100)}
+.dl-pill.locked{background:var(--ink-50);color:var(--ink-400);border-color:var(--ink-100)}
+.subj-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.subj-pct{font-family:var(--ff-display);font-size:18px;font-weight:600;color:var(--ink-900)}
+.subj-lessons{font-size:10px;color:var(--ink-400)}
+
+/* ── LESSON VIEWER ──────────────────────────────────────────────── */
+.lesson-shell{display:grid;grid-template-columns:1fr 300px;min-height:640px}
+.lesson-main{background:var(--ink-0);padding:0;display:flex;flex-direction:column}
+.lesson-topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 24px;border-bottom:1px solid var(--ink-100);
+}
+.lesson-topbar .back{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-400);
+}
+.lesson-topbar .back svg{width:14px;height:14px;stroke:var(--ink-400);fill:none;stroke-width:2}
+.lesson-chapter{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:1px;
+  color:var(--jade-600);background:var(--jade-50);
+  padding:4px 10px;border-radius:100px;border:1px solid var(--jade-100);
+}
+.lesson-progress-strip{height:3px;background:var(--ink-100);width:100%;overflow:hidden}
+.lesson-progress-strip-fill{width:42%;height:100%;background:var(--jade-500)}
+
+.video-placeholder{
+  background:var(--ink-900);height:280px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.video-placeholder::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(45,153,102,.12) 0%,transparent 65%);
+}
+.video-controls{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.7));
+  padding:20px 24px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.vc-play{
+  width:36px;height:36px;border-radius:50%;background:var(--jade-500);
+  display:flex;align-items:center;justify-content:center;
+}
+.vc-play svg{width:14px;height:14px;fill:#fff;margin-left:2px}
+.vc-time{font-family:var(--ff-mono);font-size:11px;color:rgba(255,255,255,.7)}
+.vc-bar{flex:1;height:3px;background:rgba(255,255,255,.2);border-radius:3px;position:relative}
+.vc-fill{width:42%;height:100%;background:var(--jade-400);border-radius:3px}
+.vc-vol{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.vc-vol svg{width:14px;height:14px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:2}
+.video-title{
+  position:absolute;top:20px;left:24px;
+  font-family:var(--ff-display);font-size:18px;font-weight:600;color:#fff;letter-spacing:-.3px;
+}
+.video-offline-tag{
+  position:absolute;top:20px;right:24px;
+  display:flex;align-items:center;gap:6px;
+  background:rgba(45,153,102,.2);border:1px solid rgba(45,153,102,.3);
+  border-radius:100px;padding:5px 12px;
+  font-family:var(--ff-mono);font-size:9px;color:var(--jade-300);letter-spacing:1px;text-transform:uppercase;
+}
+.video-offline-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--jade-400);display:block}
+
+.lesson-content{padding:28px 24px;flex:1}
+.lesson-content h3{
+  font-family:var(--ff-display);font-size:20px;font-weight:600;
+  color:var(--ink-900);letter-spacing:-.4px;margin-bottom:8px;
+}
+.lesson-content p{font-size:13px;color:var(--ink-600);line-height:1.75;margin-bottom:16px}
+.key-points{
+  background:var(--jade-50);border:1px solid var(--jade-100);
+  border-left:3px solid var(--jade-500);
+  border-radius:0 var(--r-md) var(--r-md) 0;
+  padding:14px 16px;margin-bottom:16px;
+}
+.key-points h5{font-size:11px;font-weight:600;color:var(--jade-700);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+.key-points ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.key-points li{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--jade-800)}
+.key-points li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--jade-500);flex-shrink:0;margin-top:5px}
+
+.lesson-sidebar{background:var(--ink-50);border-left:1px solid var(--ink-100);padding:0;display:flex;flex-direction:column}
+.ls-header{padding:16px 18px;border-bottom:1px solid var(--ink-100)}
+.ls-header h4{font-size:12px;font-weight:600;color:var(--ink-800);margin-bottom:0}
+.ls-header p{font-size:11px;color:var(--ink-400);margin-top:2px}
+.lesson-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;border-bottom:1px solid var(--ink-100);
+  cursor:pointer;
+}
+.lesson-item.active{background:var(--jade-50)}
+.lesson-num{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;
+  background:var(--ink-100);color:var(--ink-400);
+}
+.lesson-item.active .lesson-num{background:var(--jade-500);color:#fff}
+.lesson-item.done .lesson-num{background:var(--jade-100);color:var(--jade-600)}
+.lesson-info .lt{font-size:12px;color:var(--ink-800);font-weight:500}
+.lesson-item.active .lesson-info .lt{color:var(--jade-700)}
+.lesson-info .ld{font-size:10px;color:var(--ink-400);margin-top:2px}
+.lesson-type{
+  margin-left:auto;font-family:var(--ff-mono);font-size:9px;
+  padding:2px 6px;border-radius:4px;letter-spacing:.3px;
+}
+.lt-vid{background:var(--blue-100);color:var(--blue-600)}
+.lt-pdf{background:var(--red-100);color:var(--red-600)}
+.lt-aud{background:var(--amber-100);color:var(--amber-600)}
+
+.ls-ai-panel{
+  margin:14px;background:var(--ink-900);
+  border-radius:var(--r-lg);padding:14px;
+}
+.ls-ai-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ls-ai-av{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--jade-500),var(--blue-400));
+  display:flex;align-items:center;justify-content:center;
+}
+.ls-ai-av svg{width:12px;height:12px;fill:#fff}
+.ls-ai-title{font-size:11px;color:rgba(255,255,255,.7);font-weight:500}
+.ls-ai-bubble{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r-sm);padding:10px;
+  font-size:11px;color:rgba(255,255,255,.55);line-height:1.6;margin-bottom:8px;
+}
+.ls-ai-input{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+  border-radius:100px;padding:7px 10px;
+  font-size:11px;color:rgba(255,255,255,.35);
+}
+.ls-ai-input svg{width:10px;height:10px;stroke:rgba(255,255,255,.3);fill:none;stroke-width:2;margin-left:auto}
+
+/* ── QUIZ SCREEN ────────────────────────────────────────────────── */
+.quiz-shell{display:grid;grid-template-columns:1fr 280px;min-height:620px}
+.quiz-main{background:var(--ink-0);padding:32px 36px;display:flex;flex-direction:column}
+.quiz-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.quiz-progress-info{flex:1}
+.quiz-progress-info label{font-family:var(--ff-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-400);display:block;margin-bottom:6px}
+.quiz-pbar{height:4px;background:var(--ink-100);border-radius:4px;overflow:hidden}
+.quiz-pbar-fill{width:40%;height:100%;background:var(--jade-500);border-radius:4px}
+.quiz-timer{
+  display:flex;align-items:center;gap:6px;
+  background:var(--amber-50);border:1px solid var(--amber-100);
+  border-radius:100px;padding:6px 14px;
+  font-family:var(--ff-mono);font-size:12px;color:var(--amber-600);
+}
+.quiz-timer svg{width:12px;height:12px;stroke:var(--amber-600);fill:none;stroke-width:2}
+.question-num{font-family:var(--ff-mono);font-size:10px;letter-spacing:1.5px;color:var(--jade-600);display:block;margin-bottom:10px;text-transform:uppercase}
+.question-text{font-family:var(--ff-display);font-size:22px;font-weight:600;color:var(--ink-900);line-height:1.35;letter-spacing:-.4px;margin-bottom:28px}
+.options{display:flex;flex-direction:column;gap:10px;flex:1}
+.option{
+  display:flex;align-items:center;gap:14px;
+  border:1px solid var(--ink-200);border-radius:var(--r-lg);
+  padding:14px 18px;cursor:pointer;transition:all .15s;
+}
+.option:hover{border-color:var(--jade-400);background:var(--jade-50)}
+.option.selected{border-color:var(--jade-500);background:var(--jade-50)}
+.option.correct{border-color:var(--jade-500);background:var(--jade-50)}
+.option.wrong{border-color:var(--red-400);background:var(--red-50)}
+.opt-alpha{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-mono);font-size:11px;font-weight:500;
+  background:var(--ink-100);color:var(--ink-500);
+}
+.option.selected .opt-alpha{background:var(--jade-500);color:#fff}
+.option.wrong .opt-alpha{background:var(--red-400);color:#fff}
+.opt-text{font-size:13.5px;color:var(--ink-700)}
+.quiz-actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--ink-100)}
+.btn-ghost{
+  padding:10px 20px;border-radius:var(--r-md);
+  border:1px solid var(--ink-200);background:transparent;
+  font-family:var(--ff-body);font-size:13px;color:var(--ink-600);cursor:pointer;
+}
+.btn-next{
+  padding:10px 24px;border-radius:var(--r-md);
+  border:none;background:var(--ink-900);
+  font-family:var(--ff-body);font-size:13px;color:#fff;cursor:pointer;font-weight:500;
+}
+
+.quiz-sidebar{background:var(--ink-50);border-left:1px solid var(--ink-100);padding:24px 20px}
+.quiz-sidebar h4{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-400);font-family:var(--ff-mono);margin-bottom:14px}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:20px}
+.q-dot{
+  aspect-ratio:1;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:500;cursor:pointer;
+}
+.q-dot.unanswered{background:var(--ink-100);color:var(--ink-400)}
+.q-dot.answered{background:var(--jade-100);color:var(--jade-700)}
+.q-dot.current{background:var(--ink-900);color:#fff}
+.q-dot.wrong-ans{background:var(--red-100);color:var(--red-600)}
+
+.score-summary{background:var(--ink-0);border-radius:var(--r-lg);padding:16px;border:1px solid var(--ink-100);margin-bottom:16px}
+.score-ring-wrap{display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.score-ring{position:relative;width:80px;height:80px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .bg{fill:none;stroke:var(--ink-100);stroke-width:6}
+.score-ring .fg{fill:none;stroke:var(--jade-500);stroke-width:6;stroke-linecap:round;stroke-dasharray:188;stroke-dashoffset:75}
+.score-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.score-center .pct{font-family:var(--ff-display);font-size:20px;font-weight:700;color:var(--ink-900);line-height:1}
+.score-center .lbl{font-size:9px;color:var(--ink-400);margin-top:2px}
+
+/* ── ADMIN PANEL ────────────────────────────────────────────────── */
+.admin-shell{display:grid;grid-template-columns:220px 1fr;min-height:700px}
+.admin-sidebar{background:var(--ink-800);padding:24px 16px;display:flex;flex-direction:column;gap:3px}
+.as-brand{display:flex;align-items:center;gap:8px;padding:0 8px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.as-mark{width:28px;height:28px;border-radius:8px;background:var(--jade-500);display:flex;align-items:center;justify-content:center}
+.as-mark svg{width:14px;height:14px;fill:#fff}
+.as-name{font-family:var(--ff-display);font-size:14px;color:#fff;font-weight:600;letter-spacing:-.3px}
+.as-name small{display:block;font-family:var(--ff-body);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:400}
+.as-role-badge{
+  background:rgba(45,153,102,.15);border:1px solid rgba(45,153,102,.2);
+  border-radius:4px;padding:2px 8px;
+  font-family:var(--ff-mono);font-size:9px;color:var(--jade-400);letter-spacing:1px;text-transform:uppercase;
+  display:inline-block;margin-bottom:16px;
+}
+.as-nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-md);cursor:pointer;font-size:12px;color:rgba(255,255,255,.4);transition:all .15s}
+.as-nav:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.75)}
+.as-nav.active{background:rgba(45,153,102,.12);color:var(--jade-400)}
+.as-nav svg{width:13px;height:13px;flex-shrink:0;opacity:.7}
+.as-nav.active svg{opacity:1}
+.as-group{font-family:var(--ff-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.2);padding:12px 10px 5px;display:block}
+
+.admin-main{background:var(--ink-50);padding:28px 32px}
+.admin-topbar{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.admin-topbar h2{font-family:var(--ff-display);font-size:20px;font-weight:600;color:var(--ink-900);letter-spacing:-.5px}
+.admin-topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn-sm{
+  padding:7px 16px;border-radius:var(--r-md);font-family:var(--ff-body);font-size:12px;
+  cursor:pointer;font-weight:500;
+}
+.btn-sm-outline{background:var(--ink-0);border:1px solid var(--ink-200);color:var(--ink-700)}
+.btn-sm-solid{background:var(--ink-900);border:none;color:#fff}
+
+.admin-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.ak-card{background:var(--ink-0);border-radius:var(--r-lg);padding:16px;border:1px solid var(--ink-100)}
+.ak-icon{width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ak-icon svg{width:15px;height:15px;stroke-width:1.5;fill:none}
+.ak-i-jade{background:var(--jade-50)}.ak-i-jade svg{stroke:var(--jade-600)}
+.ak-i-blue{background:var(--blue-50)}.ak-i-blue svg{stroke:var(--blue-600)}
+.ak-i-amber{background:var(--amber-50)}.ak-i-amber svg{stroke:var(--amber-600)}
+.ak-i-red{background:var(--red-50)}.ak-i-red svg{stroke:var(--red-600)}
+.ak-val{font-family:var(--ff-display);font-size:24px;font-weight:700;color:var(--ink-900);letter-spacing:-1px;line-height:1}
+.ak-lbl{font-size:11px;color:var(--ink-400);margin-top:4px}
+.ak-trend{font-size:10px;color:var(--jade-600);margin-top:6px;display:flex;align-items:center;gap:4px}
+
+.content-table{background:var(--ink-0);border-radius:var(--r-lg);border:1px solid var(--ink-100);overflow:hidden;margin-bottom:20px}
+.ct-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ink-100)}
+.ct-header h4{font-size:13px;font-weight:600;color:var(--ink-800);flex:1}
+.ct-filter{
+  display:flex;align-items:center;gap:6px;
+  border:1px solid var(--ink-200);border-radius:var(--r-md);padding:5px 10px;
+  font-size:11px;color:var(--ink-600);background:var(--ink-0);
+}
+.ct-filter svg{width:11px;height:11px;stroke:var(--ink-400);fill:none;stroke-width:2}
+.ct-table{width:100%;border-collapse:collapse}
+.ct-table th{
+  font-family:var(--ff-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--ink-400);padding:10px 16px;text-align:left;
+  border-bottom:1px solid var(--ink-100);background:var(--ink-50);
+}
+.ct-table td{padding:12px 16px;border-bottom:1px solid var(--ink-100);font-size:12px;color:var(--ink-700)}
+.ct-table tr:last-child td{border-bottom:none}
+.ct-table tr:hover td{background:var(--ink-50)}
+.type-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:4px;font-family:var(--ff-mono);font-size:9px;font-weight:500;
+}
+.type-vid{background:var(--blue-100);color:var(--blue-600)}
+.type-pdf{background:var(--red-100);color:var(--red-600)}
+.type-aud{background:var(--amber-100);color:var(--amber-600)}
+.pub-badge{padding:3px 9px;border-radius:100px;font-size:10px;font-weight:500}
+.pub-live{background:var(--jade-50);color:var(--jade-700);border:1px solid var(--jade-100)}
+.pub-draft{background:var(--ink-100);color:var(--ink-500);border:1px solid var(--ink-200)}
+.ct-action{display:flex;gap:8px}
+.ct-act-btn{
+  width:26px;height:26px;border-radius:var(--r-sm);border:1px solid var(--ink-200);
+  background:var(--ink-0);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.ct-act-btn svg{width:11px;height:11px;stroke:var(--ink-500);fill:none;stroke-width:2}
+
+/* ── DOWNLOAD MANAGER ───────────────────────────────────────────── */
+.dl-shell{background:var(--ink-0);min-height:600px;padding:28px 32px}
+.dl-topbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.dl-topbar h2{font-family:var(--ff-display);font-size:20px;font-weight:600;color:var(--ink-900);letter-spacing:-.5px}
+.dl-topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.storage-indicator{
+  display:flex;align-items:center;gap:10px;
+  background:var(--ink-50);border:1px solid var(--ink-100);
+  border-radius:100px;padding:6px 14px;
+}
+.si-bar{width:80px;height:4px;background:var(--ink-200);border-radius:4px;overflow:hidden}
+.si-fill{width:48%;height:100%;background:var(--jade-500);border-radius:4px}
+.si-text{font-family:var(--ff-mono);font-size:10px;color:var(--ink-500);letter-spacing:.5px}
+
+.dl-tabs{display:flex;gap:0;border-bottom:1px solid var(--ink-100);margin-bottom:20px}
+.dl-tab{padding:10px 16px;font-size:12px;color:var(--ink-400);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dl-tab.active{color:var(--jade-600);border-bottom-color:var(--jade-500);font-weight:500}
+
+.dl-active-section{margin-bottom:24px}
+.dl-active-section h5{font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-300);font-family:var(--ff-mono);margin-bottom:12px}
+.dl-item{
+  display:flex;align-items:center;gap:14px;
+  background:var(--ink-50);border:1px solid var(--ink-100);
+  border-radius:var(--r-lg);padding:14px 16px;margin-bottom:8px;
+}
+.dl-type-icon{
+  width:38px;height:38px;border-radius:var(--r-md);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.dl-type-icon svg{width:18px;height:18px;stroke-width:1.5;fill:none}
+.dli-vid{background:var(--blue-50)}.dli-vid svg{stroke:var(--blue-600)}
+.dli-pdf{background:var(--red-50)}.dli-pdf svg{stroke:var(--red-600)}
+.dli-done{background:var(--jade-50)}.dli-done svg{stroke:var(--jade-600)}
+.dl-item-info{flex:1;min-width:0}
+.dl-item-name{font-size:13px;font-weight:500;color:var(--ink-800)}
+.dl-item-meta{font-size:11px;color:var(--ink-400);margin-top:2px}
+.dl-item-bar{height:3px;background:var(--ink-200);border-radius:3px;overflow:hidden;margin-top:8px}
+.dl-item-prog{height:100%;border-radius:3px;background:var(--jade-500)}
+.dl-pct{font-family:var(--ff-mono);font-size:11px;color:var(--jade-600);font-weight:500;white-space:nowrap}
+.dl-item-action{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--ink-200);
+  background:var(--ink-0);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+}
+.dl-item-action svg{width:12px;height:12px;stroke:var(--ink-500);fill:none;stroke-width:2}
+.dl-item-action.pause svg{stroke:var(--amber-600)}
+
+/* ── PROGRESS / ANALYTICS ───────────────────────────────────────── */
+.analytics-shell{background:var(--ink-0);padding:28px 32px;min-height:620px}
+.analytics-header{margin-bottom:28px}
+.analytics-header h2{font-family:var(--ff-display);font-size:22px;font-weight:600;color:var(--ink-900);letter-spacing:-.6px}
+.analytics-header p{font-size:12px;color:var(--ink-400);margin-top:4px}
+.a-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.a-card{background:var(--ink-50);border:1px solid var(--ink-100);border-radius:var(--r-lg);padding:20px}
+.a-card-title{font-size:11px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-400);font-family:var(--ff-mono);margin-bottom:16px}
+.weekly-chart{display:flex;align-items:flex-end;gap:6px;height:100px}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.week-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .3s}
+.bar-jade{background:var(--jade-400)}
+.bar-dim{background:var(--ink-200)}
+.week-day{font-family:var(--ff-mono);font-size:9px;color:var(--ink-400);letter-spacing:.5px}
+.week-val{font-size:9px;color:var(--ink-400)}
+.subject-list{display:flex;flex-direction:column;gap:12px}
+.subj-row{}
+.subj-row-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.subj-row-name{font-size:12px;color:var(--ink-700);font-weight:500}
+.subj-row-pct{font-family:var(--ff-mono);font-size:11px;color:var(--ink-500)}
+.subj-row-bar{height:5px;background:var(--ink-100);border-radius:5px;overflow:hidden}
+.subj-row-fill{height:100%;border-radius:5px}
+.srb-jade{background:var(--jade-500)}
+.srb-blue{background:var(--blue-400)}
+.srb-amber{background:var(--amber-400)}
+.srb-red{background:var(--red-400)}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--ink-0);border:1px solid var(--ink-100);
+  border-radius:var(--r-md);padding:8px 12px;
+}
+.badge-icon{width:24px;height:24px;border-radius:50%;background:var(--jade-100);display:flex;align-items:center;justify-content:center}
+.badge-icon svg{width:12px;height:12px;stroke:var(--jade-600);fill:none;stroke-width:2}
+.badge-name{font-size:11px;color:var(--ink-700);font-weight:500}
+
+/* ── SETTINGS ───────────────────────────────────────────────────── */
+.settings-shell{display:grid;grid-template-columns:220px 1fr;min-height:580px}
+.settings-nav{background:var(--ink-50);border-right:1px solid var(--ink-100);padding:20px 14px}
+.settings-nav h3{font-family:var(--ff-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-300);margin-bottom:10px;padding:0 6px}
+.sn-item{padding:9px 10px;border-radius:var(--r-md);font-size:12px;color:var(--ink-600);cursor:pointer;margin-bottom:2px}
+.sn-item.active{background:var(--jade-50);color:var(--jade-700);font-weight:500}
+.sn-item:hover:not(.active){background:var(--ink-100)}
+
+.settings-content{padding:28px 32px;background:var(--ink-0)}
+.settings-content h2{font-family:var(--ff-display);font-size:20px;font-weight:600;color:var(--ink-900);letter-spacing:-.5px;margin-bottom:4px}
+.settings-content p{font-size:12px;color:var(--ink-400);margin-bottom:28px}
+.settings-section{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--ink-100)}
+.settings-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.settings-section h4{font-size:12px;font-weight:600;color:var(--ink-800);margin-bottom:14px}
+.setting-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.setting-row:last-child{margin-bottom:0}
+.setting-info{flex:1}
+.setting-info .st{font-size:13px;color:var(--ink-800)}
+.setting-info .sd{font-size:11px;color:var(--ink-400);margin-top:2px}
+.toggle{
+  width:40px;height:22px;border-radius:100px;background:var(--jade-500);
+  position:relative;cursor:pointer;flex-shrink:0;
+}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:transform .2s;
+}
+.toggle.off{background:var(--ink-200)}
+.toggle.on::after{transform:translateX(18px)}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lang-item{
+  border:1px solid var(--ink-200);border-radius:var(--r-md);padding:9px 12px;cursor:pointer;
+  font-size:12px;color:var(--ink-700);
+}
+.lang-item.active{border-color:var(--jade-400);background:var(--jade-50);color:var(--jade-700);font-weight:500}
+.lang-item .lc{font-family:var(--ff-mono);font-size:9px;color:var(--ink-400);display:block;margin-top:2px}
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.access-card{border:1px solid var(--ink-100);border-radius:var(--r-md);padding:12px;display:flex;align-items:center;gap:10px}
+.access-card .ico{width:28px;height:28px;border-radius:var(--r-sm);background:var(--ink-50);display:flex;align-items:center;justify-content:center}
+.access-card .ico svg{width:14px;height:14px;stroke:var(--ink-600);fill:none;stroke-width:1.5}
+.access-card .at{font-size:12px;color:var(--ink-800);font-weight:500}
+.access-card .ad{font-size:10px;color:var(--ink-400);margin-top:2px}
+.access-card .toggle{margin-left:auto}
+
+/* ── DESIGN SYSTEM DOC ──────────────────────────────────────────── */
+.ds-section{margin-bottom:36px}
+.ds-section h4{font-size:13px;font-weight:600;color:var(--ink-800);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--ink-100)}
+.color-grid{display:flex;flex-wrap:wrap;gap:10px}
+.color-swatch{width:64px}
+.cs-box{height:48px;border-radius:var(--r-md);border:1px solid rgba(0,0,0,.06)}
+.cs-name{font-family:var(--ff-mono);font-size:9px;color:var(--ink-600);margin-top:5px;display:block}
+.cs-hex{font-family:var(--ff-mono);font-size:9px;color:var(--ink-400);display:block}
+.type-specimen{display:flex;flex-direction:column;gap:16px}
+.ts-row{display:flex;align-items:baseline;gap:16px}
+.ts-label{font-family:var(--ff-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-400);min-width:100px}
+.ts-sample{}
+.comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.comp-card{background:var(--ink-50);border-radius:var(--r-lg);padding:16px;border:1px solid var(--ink-100)}
+.comp-card label{font-family:var(--ff-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-400);display:block;margin-bottom:10px}
+.icon-grid{display:flex;flex-wrap:wrap;gap:12px}
+.icon-item{
+  width:44px;height:44px;border-radius:var(--r-md);
+  background:var(--ink-50);border:1px solid var(--ink-100);
+  display:flex;align-items:center;justify-content:center;
+}
+.icon-item svg{width:18px;height:18px;stroke:var(--ink-600);fill:none;stroke-width:1.5}
+
+/* ── TOC ────────────────────────────────────────────────────────── */
+.toc{padding:56px 72px;background:var(--ink-0);border-top:1px solid var(--ink-100)}
+.toc h2{font-family:var(--ff-display);font-size:28px;font-weight:600;color:var(--ink-900);letter-spacing:-.8px;margin-bottom:32px}
+.toc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.toc-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border-radius:var(--r-md);cursor:pointer;
+}
+.toc-item:hover{background:var(--ink-50)}
+.toc-num{font-family:var(--ff-mono);font-size:11px;color:var(--jade-500);width:28px;flex-shrink:0}
+.toc-name{font-size:13px;color:var(--ink-700);font-weight:500}
+.toc-sub{font-size:11px;color:var(--ink-400);margin-top:1px}
+
+/* ── SPACING UTILS ──────────────────────────────────────────────── */
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mt20{margin-top:20px}.mt28{margin-top:28px}.mt36{margin-top:36px}
+.mb0{margin-bottom:0}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.flex-center{display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     COVER
+════════════════════════════════════════════════════════════════ -->
+<div class="doc-cover">
+  <div class="cover-tag">Design Document · v1.0</div>
+  <h1 class="cover-title">Vidya<span>path</span></h1>
+  <p class="cover-sub">Offline-First Educational Learning Application — UI/UX Design System &amp; Screen Specifications</p>
+  <div class="cover-meta">
+    <div class="meta-item"><label>Document Type</label><strong>UI Design Reference</strong></div>
+    <div class="meta-item"><label>Platform</label><strong>Flutter Mobile + Web Admin</strong></div>
+    <div class="meta-item"><label>Design Standard</label><strong>WCAG 2.1 AA</strong></div>
+    <div class="meta-item"><label>Version</label><strong>1.0 — 2025</strong></div>
+    <div class="meta-item"><label>Primary Users</label><p>Students · Admins · Teachers</p></div>
+    <div class="meta-item"><label>Architecture</label><p>AWS · CloudFront · S3</p></div>
+    <div class="meta-item"><label>AI Integration</label><p>OpenAI API Hybrid</p></div>
+    <div class="meta-item"><label>Target Devices</label><p>Android Low-End, 2G/3G</p></div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <div class="toc-grid">
+    <div class="toc-item"><span class="toc-num">01</span><div><div class="toc-name">Design System</div><div class="toc-sub">Tokens, typography, colors</div></div></div>
+    <div class="toc-item"><span class="toc-num">02</span><div><div class="toc-name">Onboarding</div><div class="toc-sub">Login &amp; registration screens</div></div></div>
+    <div class="toc-item"><span class="toc-num">03</span><div><div class="toc-name">Student Dashboard</div><div class="toc-sub">Home screen &amp; navigation</div></div></div>
+    <div class="toc-item"><span class="toc-num">04</span><div><div class="toc-name">Lesson Viewer</div><div class="toc-sub">Video, PDF, audio player</div></div></div>
+    <div class="toc-item"><span class="toc-num">05</span><div><div class="toc-name">Quiz &amp; Assessment</div><div class="toc-sub">MCQ, scoring, feedback</div></div></div>
+    <div class="toc-item"><span class="toc-num">06</span><div><div class="toc-name">Admin Panel</div><div class="toc-sub">Content management &amp; analytics</div></div></div>
+    <div class="toc-item"><span class="toc-num">07</span><div><div class="toc-name">Download Manager</div><div class="toc-sub">Offline content &amp; storage</div></div></div>
+    <div class="toc-item"><span class="toc-num">08</span><div><div class="toc-name">Progress &amp; Analytics</div><div class="toc-sub">Learner performance data</div></div></div>
+    <div class="toc-item"><span class="toc-num">09</span><div><div class="toc-name">Settings</div><div class="toc-sub">Language, accessibility, sync</div></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     01 — DESIGN SYSTEM
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">01</div>
+  <div class="info">
+    <label>Foundation</label>
+    <h2>Design System</h2>
+    <p>Core tokens — color, typography, spacing, iconography, and component patterns that govern every screen in the application.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Design System / Colors</span>
+  <h2 class="page-title">Color Palette</h2>
+  <p class="page-desc">A restrained, high-contrast palette anchored in deep ink and jade green. Each ramp is independently accessible at WCAG AA on white backgrounds.</p>
+
+  <div class="ds-section">
+    <h4>Primary — Ink Scale</h4>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="cs-box" style="background:#0d0f14"></div><span class="cs-name">Ink 900</span><span class="cs-hex">#0d0f14</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#1a1d26"></div><span class="cs-name">Ink 800</span><span class="cs-hex">#1a1d26</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#252835"></div><span class="cs-name">Ink 700</span><span class="cs-hex">#252835</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#363a4e"></div><span class="cs-name">Ink 600</span><span class="cs-hex">#363a4e</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#6b7089"></div><span class="cs-name">Ink 400</span><span class="cs-hex">#6b7089</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#9196ae"></div><span class="cs-name">Ink 300</span><span class="cs-hex">#9196ae</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#c4c7d6"></div><span class="cs-name">Ink 200</span><span class="cs-hex">#c4c7d6</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#e8eaf0"></div><span class="cs-name">Ink 100</span><span class="cs-hex">#e8eaf0</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#f4f5f8"></div><span class="cs-name">Ink 50</span><span class="cs-hex">#f4f5f8</span></div>
+    </div>
+  </div>
+
+  <div class="ds-section">
+    <h4>Accent — Jade (Primary Action)</h4>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="cs-box" style="background:#0b2818"></div><span class="cs-name">Jade 900</span><span class="cs-hex">#0b2818</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#12432a"></div><span class="cs-name">Jade 800</span><span class="cs-hex">#12432a</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#1a5e3c"></div><span class="cs-name">Jade 700</span><span class="cs-hex">#1a5e3c</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#2d9966"></div><span class="cs-name">Jade 500</span><span class="cs-hex">#2d9966</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#45b880"></div><span class="cs-name">Jade 400</span><span class="cs-hex">#45b880</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#72cca0"></div><span class="cs-name">Jade 300</span><span class="cs-hex">#72cca0</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#d5f0e4"></div><span class="cs-name">Jade 100</span><span class="cs-hex">#d5f0e4</span></div>
+      <div class="color-swatch"><div class="cs-box" style="background:#edf9f3"></div><span class="cs-name">Jade 50</span><span class="cs-hex">#edf9f3</span></div>
+    </div>
+  </div>
+
+  <div class="two-col mt20">
+    <div class="ds-section">
+      <h4>Semantic — Warning (Amber)</h4>
+      <div class="color-grid">
+        <div class="color-swatch"><div class="cs-box" style="background:#b45309"></div><span class="cs-name">Amber 600</span><span class="cs-hex">#b45309</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#d97706"></div><span class="cs-name">Amber 400</span><span class="cs-hex">#d97706</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#fef3c7"></div><span class="cs-name">Amber 100</span><span class="cs-hex">#fef3c7</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#fffbeb"></div><span class="cs-name">Amber 50</span><span class="cs-hex">#fffbeb</span></div>
+      </div>
+    </div>
+    <div class="ds-section">
+      <h4>Semantic — Error (Red)</h4>
+      <div class="color-grid">
+        <div class="color-swatch"><div class="cs-box" style="background:#b91c1c"></div><span class="cs-name">Red 600</span><span class="cs-hex">#b91c1c</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#ef4444"></div><span class="cs-name">Red 400</span><span class="cs-hex">#ef4444</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#fee2e2"></div><span class="cs-name">Red 100</span><span class="cs-hex">#fee2e2</span></div>
+        <div class="color-swatch"><div class="cs-box" style="background:#fef2f2"></div><span class="cs-name">Red 50</span><span class="cs-hex">#fef2f2</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Design System / Typography</span>
+  <h2 class="page-title">Type Scale</h2>
+  <p class="page-desc">Two typefaces. Playfair Display for headings — authoritative, classical, warm. Instrument Sans for body and UI — clean, highly legible at small sizes. JetBrains Mono for labels, codes, and metadata.</p>
+
+  <div class="type-specimen">
+    <div class="ts-row">
+      <span class="ts-label">Display / H1</span>
+      <span class="ts-sample" style="font-family:var(--ff-display);font-size:52px;font-weight:700;color:var(--ink-900);letter-spacing:-2px;line-height:1">Education Without Limits</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Heading / H2</span>
+      <span class="ts-sample" style="font-family:var(--ff-display);font-size:36px;font-weight:600;color:var(--ink-900);letter-spacing:-1.2px">Chapter Overview</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Title / H3</span>
+      <span class="ts-sample" style="font-family:var(--ff-display);font-size:24px;font-weight:600;color:var(--ink-900);letter-spacing:-.6px">Photosynthesis</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Section / H4</span>
+      <span class="ts-sample" style="font-family:var(--ff-body);font-size:16px;font-weight:600;color:var(--ink-800)">Learning Objectives</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Body / Regular</span>
+      <span class="ts-sample" style="font-family:var(--ff-body);font-size:14px;color:var(--ink-700);line-height:1.7;max-width:480px">Chlorophyll is the pigment responsible for capturing light energy in plants. This process converts carbon dioxide and water into glucose, releasing oxygen as a byproduct.</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Caption / Small</span>
+      <span class="ts-sample" style="font-family:var(--ff-body);font-size:11px;color:var(--ink-400)">Chapter 5 · Lesson 3 of 7 · Downloaded · 12 min</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Mono / Label</span>
+      <span class="ts-sample" style="font-family:var(--ff-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--jade-600)">Offline Ready · Synced</span>
+    </div>
+    <div class="ts-row">
+      <span class="ts-label">Mono / Code</span>
+      <span class="ts-sample" style="font-family:var(--ff-mono);font-size:13px;color:var(--ink-600);background:var(--ink-50);padding:4px 10px;border-radius:6px;border:1px solid var(--ink-100)">06:24 / 18:40</span>
+    </div>
+  </div>
+
+  <div class="mt36">
+    <h4>Component Patterns</h4>
+    <div class="comp-grid mt12">
+      <div class="comp-card">
+        <label>Primary Button</label>
+        <button style="background:var(--ink-900);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-family:var(--ff-body);font-size:13px;font-weight:500;cursor:pointer;width:100%">Continue Learning</button>
+      </div>
+      <div class="comp-card">
+        <label>Secondary Button</label>
+        <button style="background:var(--ink-0);color:var(--ink-800);border:1px solid var(--ink-200);border-radius:10px;padding:11px 22px;font-family:var(--ff-body);font-size:13px;font-weight:500;cursor:pointer;width:100%">View All Courses</button>
+      </div>
+      <div class="comp-card">
+        <label>Jade Action</label>
+        <button style="background:var(--jade-500);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-family:var(--ff-body);font-size:13px;font-weight:500;cursor:pointer;width:100%">Download Chapter</button>
+      </div>
+      <div class="comp-card">
+        <label>Status — Synced</label>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--jade-50);border:1px solid var(--jade-100);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--jade-700)">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--jade-500)"></div>
+          Offline Ready
+        </div>
+      </div>
+      <div class="comp-card">
+        <label>Status — Pending</label>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--amber-50);border:1px solid var(--amber-100);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--amber-600)">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--amber-400)"></div>
+          Syncing...
+        </div>
+      </div>
+      <div class="comp-card">
+        <label>Status — Error</label>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--red-50);border:1px solid var(--red-100);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--red-600)">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--red-400)"></div>
+          Sync Failed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt28">
+    <h4>Icon Library (SVG / 18px Stroke)</h4>
+    <div class="icon-grid mt12">
+      <div class="icon-item" title="Home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="icon-item" title="Book"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+      <div class="icon-item" title="Play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></div>
+      <div class="icon-item" title="Download"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      <div class="icon-item" title="Check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="icon-item" title="Quiz"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="icon-item" title="Wifi Off"><svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0119 12.55"/><path d="M5 12.55a10.94 10.94 0 015.17-2.39"/><path d="M10.71 5.05A16 16 0 0122.56 9"/><path d="M1.42 9a15.91 15.91 0 014.7-2.88"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+      <div class="icon-item" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+      <div class="icon-item" title="Analytics"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div class="icon-item" title="AI"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M12 8v4l3 3"/></svg></div>
+      <div class="icon-item" title="Globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+      <div class="icon-item" title="Upload"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     02 — ONBOARDING
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">02</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Onboarding &amp; Authentication</h2>
+    <p>Registration and sign-in flows. Split-panel layout — brand storytelling left, functional form right. Supports Student and Admin roles.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 02-A / Student Registration</span>
+  <h2 class="page-title">Registration — New Student</h2>
+  <p class="page-desc">First-time users select their role, grade, and preferred language. Minimal fields reduce friction for low-literacy contexts.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / register</div></div>
+    <div class="screen">
+      <div class="ob-shell">
+        <div class="ob-left">
+          <div class="ob-geo">
+            <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="100" r="80" fill="none" stroke="#fff" stroke-width="0.5"/><circle cx="200" cy="50" r="120" fill="none" stroke="#fff" stroke-width="0.5"/><circle cx="350" cy="150" r="90" fill="none" stroke="#fff" stroke-width="0.5"/><line x1="0" y1="80" x2="400" y2="80" stroke="#fff" stroke-width="0.3"/><line x1="0" y1="130" x2="400" y2="130" stroke="#fff" stroke-width="0.3"/></svg>
+          </div>
+          <div class="ob-logo">
+            <div class="ob-logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.2L19 8v8l-7 3.9L5 16V8l7-3.8z"/></svg></div>
+            <div class="ob-logo-text">Vidya<span>path</span></div>
+          </div>
+          <div class="ob-hero-text">
+            <h1>Learn without<br><em>boundaries.</em></h1>
+            <p>Quality education accessible to every student — with or without internet. Download once, learn anywhere, forever.</p>
+          </div>
+          <div class="ob-stats">
+            <div class="ob-stat"><div class="val">2M+</div><div class="lbl">Students</div></div>
+            <div class="ob-stat"><div class="val">18</div><div class="lbl">Languages</div></div>
+            <div class="ob-stat"><div class="val">99%</div><div class="lbl">Uptime</div></div>
+          </div>
+        </div>
+        <div class="ob-right">
+          <div class="ob-form">
+            <span class="ob-form-label">Get started</span>
+            <h2>Create your account</h2>
+            <p class="hint">Takes less than 2 minutes. No email required.</p>
+            <div class="field-row">
+              <div class="field-group"><label>First Name</label><input type="text" placeholder="Riya" value="Riya"/></div>
+              <div class="field-group"><label>Last Name</label><input type="text" placeholder="Agarwal" value="Agarwal"/></div>
+            </div>
+            <div class="field-group"><label>Mobile Number</label><input type="text" placeholder="+91 98765 43210"/></div>
+            <div class="field-group">
+              <label>I am a</label>
+              <div class="role-pills">
+                <div class="role-pill sel">Student</div>
+                <div class="role-pill">Teacher</div>
+                <div class="role-pill">Administrator</div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label>Grade / Class</label><select><option>Class 8</option><option>Class 9</option><option>Class 10</option></select></div>
+              <div class="field-group"><label>Preferred Language</label><select><option>Hindi</option><option>English</option><option>Telugu</option></select></div>
+            </div>
+            <button class="btn-primary">Create Account</button>
+            <div class="ob-divider">or</div>
+            <div style="text-align:center;font-size:12px;color:var(--ink-400)">Already have an account? <span style="color:var(--jade-600);font-weight:500;cursor:pointer">Sign In</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h4>Design Decisions</h4>
+      <p style="font-size:13px;color:var(--ink-600);line-height:1.7;margin-top:8px">No email required — mobile number only reduces barriers for rural students. Role pills allow quick selection without dropdowns. Language preference set on first screen ensures all subsequent content serves in the right locale immediately.</p>
+    </div>
+    <div>
+      <h4>Accessibility Notes</h4>
+      <p style="font-size:13px;color:var(--ink-600);line-height:1.7;margin-top:8px">All form fields carry explicit labels (not placeholders alone). Touch targets are minimum 44px. Contrast ratio on dark panel text exceeds 7:1 (AAA). Language selector appears before account creation — never after.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     03 — STUDENT DASHBOARD
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">03</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Student Dashboard</h2>
+    <p>The primary home screen. Shows learning continuity, progress KPIs, offline status, and subject catalog in a clean single-viewport layout.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 03-A / Home</span>
+  <h2 class="page-title">Student Home Screen</h2>
+  <p class="page-desc">Resume-first design — the most recent active lesson is surfaced immediately above the fold. Streak and KPI cards drive daily engagement without gamification clutter.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / dashboard</div></div>
+    <div class="screen">
+      <div class="dash-shell">
+        <!-- sidebar -->
+        <div class="sidebar-dark">
+          <div class="sd-brand">
+            <div class="sd-mark"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.2L19 8v8l-7 3.9L5 16V8l7-3.8z"/></svg></div>
+            <div><div class="sd-name">Vidyapath<small>Learn Offline</small></div></div>
+          </div>
+          <span class="sd-group-label">Learning</span>
+          <div class="sd-nav active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Dashboard <div class="sd-badge">New</div>
+          </div>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            Courses
+          </div>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Progress
+          </div>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            Quizzes
+          </div>
+          <span class="sd-group-label">Tools</span>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Downloads
+          </div>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            Language
+          </div>
+          <div class="sd-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            Settings
+          </div>
+          <div class="sd-offline-status">
+            <div class="sd-offline-row"><div class="sd-offline-dot"></div><div class="sd-offline-title">Offline Ready</div></div>
+            <div class="sd-offline-detail">3 subjects synced<br>1.2 GB stored locally</div>
+            <div class="sd-sync-bar"><div class="sd-sync-fill"></div></div>
+          </div>
+          <div class="sd-user">
+            <div class="sd-avatar">RA</div>
+            <div class="sd-user-info"><div class="n">Riya Agarwal</div><div class="g">Grade 8</div></div>
+          </div>
+        </div>
+        <!-- main -->
+        <div class="dash-main">
+          <div class="dash-topbar">
+            <div class="dash-greeting"><h2>Good morning, Riya</h2><p>5-day learning streak — well done.</p></div>
+            <div class="dash-topbar-right">
+              <div class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span>Search topics...</span>
+              </div>
+              <div class="lang-switcher">HI / EN</div>
+              <div class="top-avatar">RA</div>
+            </div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-label">Hours Learned</div><div class="kpi-val">48</div><div class="kpi-delta">12% this week</div></div>
+            <div class="kpi-card"><div class="kpi-label">Lessons Done</div><div class="kpi-val">124</div><div class="kpi-delta">8 today</div></div>
+            <div class="kpi-card"><div class="kpi-label">Quiz Average</div><div class="kpi-val">86%</div><div class="kpi-delta">4pt gain</div></div>
+            <div class="kpi-card"><div class="kpi-label">Downloads</div><div class="kpi-val">31</div><div class="kpi-delta">2 pending</div></div>
+          </div>
+          <div class="continue-section">
+            <h4>Continue where you left off</h4>
+            <div class="continue-card">
+              <div class="cont-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 5v5l4 2"/></svg>
+              </div>
+              <div class="cont-info">
+                <div class="title">Chapter 5 — Photosynthesis &amp; Plant Biology</div>
+                <div class="sub">Science · Class 8 · Lesson 3 of 7</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:58%"></div></div>
+                <div class="prog-label">58% complete · approx. 12 min remaining</div>
+              </div>
+              <div class="cont-play">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+            </div>
+          </div>
+          <h4 style="font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-400);font-family:var(--ff-mono);margin-bottom:12px">All subjects</h4>
+          <div class="subjects-grid">
+            <div class="subj-card">
+              <div class="subj-hd">
+                <div class="subj-icon si-jade"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 5v5l4 2"/></svg></div>
+                <div class="subj-title">Science</div>
+                <div class="dl-pill">Downloaded</div>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:58%"></div></div>
+              <div class="subj-meta"><div class="subj-pct">58%</div><div class="subj-lessons">14 lessons</div></div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-hd">
+                <div class="subj-icon si-amber"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+                <div class="subj-title">Mathematics</div>
+                <div class="dl-pill">Downloaded</div>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:82%"></div></div>
+              <div class="subj-meta"><div class="subj-pct">82%</div><div class="subj-lessons">21 lessons</div></div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-hd">
+                <div class="subj-icon si-blue"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+                <div class="subj-title">Hindi Language</div>
+                <div class="dl-pill pending">Partial</div>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:34%"></div></div>
+              <div class="subj-meta"><div class="subj-pct">34%</div><div class="subj-lessons">10 lessons</div></div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-hd">
+                <div class="subj-icon si-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+                <div class="subj-title">Social Studies</div>
+                <div class="dl-pill locked">Not Downloaded</div>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+              <div class="subj-meta"><div class="subj-pct">0%</div><div class="subj-lessons">18 lessons</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     04 — LESSON VIEWER
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">04</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Lesson Viewer</h2>
+    <p>Immersive content player supporting video, PDF, and audio formats. Right panel shows chapter outline and AI tutor inline.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 04-A / Video Lesson</span>
+  <h2 class="page-title">Lesson Player — Video</h2>
+  <p class="page-desc">Content-first layout. Video player occupies maximum viewport. Chapter navigation and AI Tutor are accessible without leaving the lesson context.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / lesson / sc-08-ch5-l3</div></div>
+    <div class="screen">
+      <div class="lesson-shell">
+        <div class="lesson-main">
+          <div class="lesson-topbar">
+            <div class="back">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              Back to Science
+            </div>
+            <div class="lesson-chapter">Chapter 5 · Lesson 3</div>
+            <div style="margin-left:auto;font-family:var(--ff-mono);font-size:10px;color:var(--ink-400)">42% complete</div>
+          </div>
+          <div class="lesson-progress-strip"><div class="lesson-progress-strip-fill"></div></div>
+          <div class="video-placeholder">
+            <div class="video-title">Photosynthesis — How Plants Make Food</div>
+            <div class="video-offline-tag">Offline</div>
+            <div style="position:relative;z-index:1">
+              <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#fff;margin-left:3px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+            </div>
+            <div class="video-controls">
+              <div class="vc-play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="#fff"/></svg></div>
+              <span class="vc-time">06:24</span>
+              <div class="vc-bar"><div class="vc-fill"></div></div>
+              <span class="vc-time">18:40</span>
+              <div class="vc-vol"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></div>
+            </div>
+          </div>
+          <div class="lesson-content">
+            <h3>Understanding Photosynthesis</h3>
+            <p>Photosynthesis is the biochemical process through which green plants, algae, and cyanobacteria convert light energy — typically from sunlight — into chemical energy stored as glucose. This process is fundamental to life on Earth, providing the primary source of oxygen and organic compounds in the biosphere.</p>
+            <div class="key-points">
+              <h5>Key Takeaways</h5>
+              <ul>
+                <li>Chlorophyll absorbs light primarily in the red and blue wavelengths</li>
+                <li>The light-dependent reaction occurs in the thylakoid membrane</li>
+                <li>Carbon dioxide + Water + Light = Glucose + Oxygen</li>
+                <li>Plants store energy as starch for later use</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="lesson-sidebar">
+          <div class="ls-header"><h4>Chapter 5 Lessons</h4><p>7 lessons · 2 completed</p></div>
+          <div class="lesson-item done">
+            <div class="lesson-num">1</div>
+            <div class="lesson-info"><div class="lt">Introduction to Plants</div><div class="ld">14 min</div></div>
+            <div class="lesson-type lt-vid">VID</div>
+          </div>
+          <div class="lesson-item done">
+            <div class="lesson-num">2</div>
+            <div class="lesson-info"><div class="lt">Cell Structure</div><div class="ld">18 min</div></div>
+            <div class="lesson-type lt-pdf">PDF</div>
+          </div>
+          <div class="lesson-item active">
+            <div class="lesson-num">3</div>
+            <div class="lesson-info"><div class="lt">Photosynthesis</div><div class="ld">18 min · 42%</div></div>
+            <div class="lesson-type lt-vid">VID</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-num">4</div>
+            <div class="lesson-info"><div class="lt">Respiration in Plants</div><div class="ld">22 min</div></div>
+            <div class="lesson-type lt-aud">AUD</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-num">5</div>
+            <div class="lesson-info"><div class="lt">Nutrition Modes</div><div class="ld">16 min</div></div>
+            <div class="lesson-type lt-pdf">PDF</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-num">6</div>
+            <div class="lesson-info"><div class="lt">Excretion in Plants</div><div class="ld">12 min</div></div>
+            <div class="lesson-type lt-vid">VID</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-num">7</div>
+            <div class="lesson-info"><div class="lt">Chapter Assessment</div><div class="ld">Quiz · 10 Qs</div></div>
+            <div class="lesson-type lt-pdf">QZ</div>
+          </div>
+          <div class="ls-ai-panel">
+            <div class="ls-ai-hd">
+              <div class="ls-ai-av"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M12 8v4l3 3"/></svg></div>
+              <div class="ls-ai-title">Vidya AI · Offline</div>
+            </div>
+            <div class="ls-ai-bubble">Chlorophyll acts like a solar panel — it captures sunlight and powers the plant's food-making process. Want me to explain the light reaction vs dark reaction?</div>
+            <div class="ls-ai-input">
+              Ask a question about this lesson...
+              <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22 11 13 2 9z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     05 — QUIZ
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">05</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Quiz &amp; Assessment</h2>
+    <p>Distraction-free MCQ interface. Timer, question navigator, and score ring keep the student oriented without cognitive overload.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 05-A / MCQ Quiz</span>
+  <h2 class="page-title">Assessment — Multiple Choice</h2>
+  <p class="page-desc">Clean, high-contrast question layout with persistent timer. Options rendered as large tap targets for mobile usability. Instant visual feedback on selection.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / quiz / sc-08-ch5</div></div>
+    <div class="screen">
+      <div class="quiz-shell">
+        <div class="quiz-main">
+          <div class="quiz-header">
+            <div class="quiz-progress-info">
+              <label>Question 4 of 10 · Science Chapter 5</label>
+              <div class="quiz-pbar"><div class="quiz-pbar-fill"></div></div>
+            </div>
+            <div class="quiz-timer">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              07:32
+            </div>
+          </div>
+          <div class="question-num">Question 04</div>
+          <div class="question-text">Which part of the plant cell contains chlorophyll and is primarily responsible for photosynthesis?</div>
+          <div class="options">
+            <div class="option">
+              <div class="opt-alpha">A</div>
+              <div class="opt-text">Mitochondria — the powerhouse of the cell</div>
+            </div>
+            <div class="option selected">
+              <div class="opt-alpha">B</div>
+              <div class="opt-text">Chloroplast — contains chlorophyll and thylakoid membranes</div>
+            </div>
+            <div class="option">
+              <div class="opt-alpha">C</div>
+              <div class="opt-text">Nucleus — controls all cellular functions</div>
+            </div>
+            <div class="option wrong">
+              <div class="opt-alpha">D</div>
+              <div class="opt-text">Vacuole — stores water and nutrients</div>
+            </div>
+          </div>
+          <div class="quiz-actions">
+            <button class="btn-ghost">Previous</button>
+            <div style="font-family:var(--ff-mono);font-size:11px;color:var(--ink-400)">4 / 10 answered</div>
+            <button class="btn-next">Next Question</button>
+          </div>
+        </div>
+        <div class="quiz-sidebar">
+          <h4>Question Map</h4>
+          <div class="q-grid">
+            <div class="q-dot answered">1</div>
+            <div class="q-dot answered">2</div>
+            <div class="q-dot answered">3</div>
+            <div class="q-dot current">4</div>
+            <div class="q-dot unanswered">5</div>
+            <div class="q-dot unanswered">6</div>
+            <div class="q-dot unanswered">7</div>
+            <div class="q-dot unanswered">8</div>
+            <div class="q-dot unanswered">9</div>
+            <div class="q-dot unanswered">10</div>
+          </div>
+          <div class="score-summary">
+            <div class="score-ring-wrap">
+              <div class="score-ring">
+                <svg viewBox="0 0 80 80" width="80" height="80">
+                  <circle class="bg" cx="40" cy="40" r="30"/>
+                  <circle class="fg" cx="40" cy="40" r="30"/>
+                </svg>
+                <div class="score-center"><div class="pct">3/3</div><div class="lbl">Correct</div></div>
+              </div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:12px;color:var(--ink-700);font-weight:500">100% so far</div>
+              <div style="font-size:11px;color:var(--ink-400);margin-top:2px">6 questions remaining</div>
+            </div>
+          </div>
+          <div style="background:var(--jade-50);border:1px solid var(--jade-100);border-radius:var(--r-md);padding:12px">
+            <div style="font-size:11px;font-weight:500;color:var(--jade-700);margin-bottom:4px">Offline Mode Active</div>
+            <div style="font-size:11px;color:var(--jade-600);line-height:1.5">Quiz data will sync when connection is restored.</div>
+          </div>
+          <div style="margin-top:12px;padding:12px;background:var(--ink-50);border:1px solid var(--ink-100);border-radius:var(--r-md)">
+            <div style="font-size:11px;font-weight:500;color:var(--ink-700);margin-bottom:4px">Instant Feedback</div>
+            <div style="font-size:11px;color:var(--ink-500);line-height:1.5">Correct answers revealed after each question. Detailed explanations shown after submission.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     06 — ADMIN PANEL
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">06</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Admin Panel</h2>
+    <p>Web-based content management system. Admins upload, publish, and manage courses. Analytical overview at a glance.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 06-A / Admin Dashboard</span>
+  <h2 class="page-title">Admin — Content Management</h2>
+  <p class="page-desc">A professional, data-dense dashboard designed for administrators managing hundreds of content items across subjects and grades. Clear action hierarchy and status indicators.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">admin.vidyapath.app / dashboard</div></div>
+    <div class="screen">
+      <div class="admin-shell">
+        <div class="admin-sidebar">
+          <div class="as-brand">
+            <div class="as-mark"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.2L19 8v8l-7 3.9L5 16V8l7-3.8z"/></svg></div>
+            <div><div class="as-name">Vidyapath<small>Admin Console</small></div></div>
+          </div>
+          <div class="as-role-badge">Administrator</div>
+          <div class="as-nav active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Overview
+          </div>
+          <span class="as-group">Content</span>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            Courses
+          </div>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Content
+          </div>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            Quizzes
+          </div>
+          <span class="as-group">Platform</span>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            Users
+          </div>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Analytics
+          </div>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            Push Updates
+          </div>
+          <div class="as-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            Settings
+          </div>
+        </div>
+        <div class="admin-main">
+          <div class="admin-topbar">
+            <h2>Content Overview</h2>
+            <div class="admin-topbar-right">
+              <button class="btn-sm btn-sm-outline">Export Report</button>
+              <button class="btn-sm btn-sm-solid">Upload Content</button>
+            </div>
+          </div>
+          <div class="admin-kpi">
+            <div class="ak-card">
+              <div class="ak-icon ak-i-jade"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+              <div class="ak-val">12,840</div>
+              <div class="ak-lbl">Total Students</div>
+              <div class="ak-trend">+328 this week</div>
+            </div>
+            <div class="ak-card">
+              <div class="ak-icon ak-i-blue"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+              <div class="ak-val">284</div>
+              <div class="ak-lbl">Published Lessons</div>
+              <div class="ak-trend">+12 this week</div>
+            </div>
+            <div class="ak-card">
+              <div class="ak-icon ak-i-amber"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+              <div class="ak-val">1.8 TB</div>
+              <div class="ak-lbl">CDN Storage Used</div>
+              <div class="ak-trend">+42 GB this week</div>
+            </div>
+            <div class="ak-card">
+              <div class="ak-icon ak-i-red"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div>
+              <div class="ak-val">94%</div>
+              <div class="ak-lbl">Avg. Quiz Score</div>
+              <div class="ak-trend">+2% vs last month</div>
+            </div>
+          </div>
+          <div class="content-table">
+            <div class="ct-header">
+              <h4>Recent Content Uploads</h4>
+              <div class="ct-filter">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Filter
+              </div>
+              <div class="ct-filter">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Search
+              </div>
+            </div>
+            <table class="ct-table">
+              <thead>
+                <tr><th>Title</th><th>Subject</th><th>Grade</th><th>Type</th><th>Status</th><th>Size</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500;color:var(--ink-800)">Photosynthesis — Full Lecture</td>
+                  <td>Science</td><td>Class 8</td>
+                  <td><span class="type-badge type-vid">VIDEO</span></td>
+                  <td><span class="pub-badge pub-live">Published</span></td>
+                  <td style="font-family:var(--ff-mono);font-size:11px">482 MB</td>
+                  <td><div class="ct-action">
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--ink-800)">Chapter 5 — Study Notes PDF</td>
+                  <td>Science</td><td>Class 8</td>
+                  <td><span class="type-badge type-pdf">PDF</span></td>
+                  <td><span class="pub-badge pub-live">Published</span></td>
+                  <td style="font-family:var(--ff-mono);font-size:11px">12 MB</td>
+                  <td><div class="ct-action">
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--ink-800)">Fractions Explained — Audio</td>
+                  <td>Mathematics</td><td>Class 7</td>
+                  <td><span class="type-badge type-aud">AUDIO</span></td>
+                  <td><span class="pub-badge pub-draft">Draft</span></td>
+                  <td style="font-family:var(--ff-mono);font-size:11px">38 MB</td>
+                  <td><div class="ct-action">
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--ink-800)">Geography — River Systems</td>
+                  <td>Social Studies</td><td>Class 9</td>
+                  <td><span class="type-badge type-vid">VIDEO</span></td>
+                  <td><span class="pub-badge pub-draft">Draft</span></td>
+                  <td style="font-family:var(--ff-mono);font-size:11px">720 MB</td>
+                  <td><div class="ct-action">
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                    <div class="ct-act-btn"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     07 — DOWNLOAD MANAGER
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">07</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Download Manager</h2>
+    <p>Full control over offline content. Background downloads with pause/resume, storage optimization, and chapter-wise download management.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 07-A / Downloads</span>
+  <h2 class="page-title">Download Manager</h2>
+  <p class="page-desc">Students can manage all offline content from a single view. Storage gauge visible at all times. Granular control over each download item.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / downloads</div></div>
+    <div class="screen">
+      <div class="dl-shell">
+        <div class="dl-topbar">
+          <div>
+            <h2>Downloads</h2>
+            <div style="font-size:12px;color:var(--ink-400);margin-top:2px">Manage offline content</div>
+          </div>
+          <div class="dl-topbar-right">
+            <div class="storage-indicator">
+              <div class="si-bar"><div class="si-fill"></div></div>
+              <div class="si-text">1.2 GB / 2.5 GB</div>
+            </div>
+            <button class="btn-sm btn-sm-outline">Manage Storage</button>
+          </div>
+        </div>
+        <div class="dl-tabs">
+          <div class="dl-tab active">Active Downloads</div>
+          <div class="dl-tab">Downloaded (31)</div>
+          <div class="dl-tab">Queued (3)</div>
+        </div>
+        <div class="dl-active-section">
+          <h5>In Progress</h5>
+          <div class="dl-item">
+            <div class="dl-type-icon dli-vid"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+            <div class="dl-item-info">
+              <div class="dl-item-name">Respiration in Plants — Video Lecture</div>
+              <div class="dl-item-meta">Science · Class 8 · Chapter 5 · 240 MB of 480 MB</div>
+              <div class="dl-item-bar"><div class="dl-item-prog" style="width:50%"></div></div>
+            </div>
+            <div class="dl-pct">50%</div>
+            <div class="dl-item-action pause"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></div>
+          </div>
+          <div class="dl-item">
+            <div class="dl-type-icon dli-pdf"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="dl-item-info">
+              <div class="dl-item-name">Mathematics — Fractions &amp; Decimals Workbook</div>
+              <div class="dl-item-meta">Mathematics · Class 8 · Chapter 3 · 4.2 MB of 8.6 MB</div>
+              <div class="dl-item-bar"><div class="dl-item-prog" style="width:72%"></div></div>
+            </div>
+            <div class="dl-pct">72%</div>
+            <div class="dl-item-action"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          </div>
+        </div>
+        <div class="dl-active-section">
+          <h5>Recently Downloaded</h5>
+          <div class="dl-item">
+            <div class="dl-type-icon dli-done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="dl-item-info">
+              <div class="dl-item-name">Photosynthesis — Full Video Lecture</div>
+              <div class="dl-item-meta">Science · Class 8 · 482 MB · Downloaded today</div>
+            </div>
+            <div style="font-family:var(--ff-mono);font-size:10px;color:var(--jade-600)">Done</div>
+            <div class="dl-item-action"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+          </div>
+          <div class="dl-item">
+            <div class="dl-type-icon dli-done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="dl-item-info">
+              <div class="dl-item-name">Chapter 5 Study Notes — PDF</div>
+              <div class="dl-item-meta">Science · Class 8 · 12 MB · Downloaded yesterday</div>
+            </div>
+            <div style="font-family:var(--ff-mono);font-size:10px;color:var(--jade-600)">Done</div>
+            <div class="dl-item-action"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+          </div>
+          <div class="dl-item">
+            <div class="dl-type-icon dli-done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="dl-item-info">
+              <div class="dl-item-name">Algebra Basics — Audio Lesson</div>
+              <div class="dl-item-meta">Mathematics · Class 8 · 38 MB · 2 days ago</div>
+            </div>
+            <div style="font-family:var(--ff-mono);font-size:10px;color:var(--jade-600)">Done</div>
+            <div class="dl-item-action"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     08 — PROGRESS & ANALYTICS
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">08</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Progress &amp; Analytics</h2>
+    <p>Personal learning analytics for students. Weekly activity, subject-level completion, quiz performance, and achievement badges.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 08-A / Analytics</span>
+  <h2 class="page-title">My Progress</h2>
+  <p class="page-desc">Clean data visualization designed to motivate, not overwhelm. Weekly bar chart, subject progress rings, and achievement system build learning identity.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / progress</div></div>
+    <div class="screen">
+      <div class="analytics-shell">
+        <div class="analytics-header">
+          <h2>My Progress</h2>
+          <p>Week of 16 – 22 June 2025 · 5-day active streak</p>
+        </div>
+        <div class="a-grid">
+          <div>
+            <div class="a-card" style="margin-bottom:16px">
+              <div class="a-card-title">Weekly Activity — Hours Learned</div>
+              <div class="weekly-chart">
+                <div class="week-bar-wrap"><div class="week-val">2.1</div><div class="week-bar bar-jade" style="height:52px"></div><div class="week-day">MON</div></div>
+                <div class="week-bar-wrap"><div class="week-val">3.4</div><div class="week-bar bar-jade" style="height:84px"></div><div class="week-day">TUE</div></div>
+                <div class="week-bar-wrap"><div class="week-val">0.8</div><div class="week-bar bar-dim" style="height:20px"></div><div class="week-day">WED</div></div>
+                <div class="week-bar-wrap"><div class="week-val">2.9</div><div class="week-bar bar-jade" style="height:72px"></div><div class="week-day">THU</div></div>
+                <div class="week-bar-wrap"><div class="week-val">3.8</div><div class="week-bar bar-jade" style="height:94px"></div><div class="week-day">FRI</div></div>
+                <div class="week-bar-wrap"><div class="week-val">0.4</div><div class="week-bar bar-dim" style="height:10px"></div><div class="week-day">SAT</div></div>
+                <div class="week-bar-wrap"><div class="week-val">—</div><div class="week-bar bar-dim" style="height:4px"></div><div class="week-day">SUN</div></div>
+              </div>
+            </div>
+            <div class="a-card">
+              <div class="a-card-title">Achievements</div>
+              <div class="badge-row">
+                <div class="badge">
+                  <div class="badge-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                  <div class="badge-name">First Lesson</div>
+                </div>
+                <div class="badge">
+                  <div class="badge-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                  <div class="badge-name">5-Day Streak</div>
+                </div>
+                <div class="badge">
+                  <div class="badge-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+                  <div class="badge-name">Quiz Master</div>
+                </div>
+                <div class="badge">
+                  <div class="badge-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg></div>
+                  <div class="badge-name">Offline Ready</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="a-card">
+              <div class="a-card-title">Subject Completion</div>
+              <div class="subject-list">
+                <div class="subj-row">
+                  <div class="subj-row-hd"><span class="subj-row-name">Mathematics</span><span class="subj-row-pct">82%</span></div>
+                  <div class="subj-row-bar"><div class="subj-row-fill srb-jade" style="width:82%"></div></div>
+                </div>
+                <div class="subj-row">
+                  <div class="subj-row-hd"><span class="subj-row-name">Science</span><span class="subj-row-pct">58%</span></div>
+                  <div class="subj-row-bar"><div class="subj-row-fill srb-blue" style="width:58%"></div></div>
+                </div>
+                <div class="subj-row">
+                  <div class="subj-row-hd"><span class="subj-row-name">Hindi Language</span><span class="subj-row-pct">34%</span></div>
+                  <div class="subj-row-bar"><div class="subj-row-fill srb-amber" style="width:34%"></div></div>
+                </div>
+                <div class="subj-row">
+                  <div class="subj-row-hd"><span class="subj-row-name">Social Studies</span><span class="subj-row-pct">0%</span></div>
+                  <div class="subj-row-bar"><div class="subj-row-fill srb-red" style="width:2%"></div></div>
+                </div>
+              </div>
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--ink-100)">
+                <div class="a-card-title">Quiz Performance</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+                  <div style="text-align:center;padding:12px;background:var(--jade-50);border-radius:var(--r-md);border:1px solid var(--jade-100)">
+                    <div style="font-family:var(--ff-display);font-size:28px;font-weight:700;color:var(--jade-700);letter-spacing:-1px">86%</div>
+                    <div style="font-size:11px;color:var(--jade-600);margin-top:2px">Average Score</div>
+                  </div>
+                  <div style="text-align:center;padding:12px;background:var(--ink-50);border-radius:var(--r-md);border:1px solid var(--ink-100)">
+                    <div style="font-family:var(--ff-display);font-size:28px;font-weight:700;color:var(--ink-800);letter-spacing:-1px">24</div>
+                    <div style="font-size:11px;color:var(--ink-500);margin-top:2px">Quizzes Done</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     09 — SETTINGS
+════════════════════════════════════════════════════════════════ -->
+<div class="section-divider">
+  <div class="num">09</div>
+  <div class="info">
+    <label>Screen</label>
+    <h2>Settings</h2>
+    <p>Language selection, WCAG accessibility controls, sync preferences, and account management. Structured for clarity and discoverability.</p>
+  </div>
+</div>
+
+<div class="page">
+  <span class="page-label">Screen 09-A / Settings</span>
+  <h2 class="page-title">Settings &amp; Preferences</h2>
+  <p class="page-desc">All user-controlled preferences in one screen. Accessibility options are prominently placed — not buried. Language selection persists across sessions.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-bar"><div class="dot-row"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><div class="url-bar">vidyapath.app / settings</div></div>
+    <div class="screen">
+      <div class="settings-shell">
+        <div class="settings-nav">
+          <h3>Preferences</h3>
+          <div class="sn-item active">Language &amp; Region</div>
+          <div class="sn-item">Accessibility</div>
+          <div class="sn-item">Offline &amp; Sync</div>
+          <div class="sn-item">Notifications</div>
+          <div class="sn-item">Account</div>
+          <div class="sn-item">About</div>
+        </div>
+        <div class="settings-content">
+          <h2>Language &amp; Region</h2>
+          <p>Choose your preferred language for content and interface. Language packs can be downloaded for offline use.</p>
+
+          <div class="settings-section">
+            <h4>Interface Language</h4>
+            <div class="lang-grid">
+              <div class="lang-item active">Hindi<span class="lc">HI</span></div>
+              <div class="lang-item">English<span class="lc">EN</span></div>
+              <div class="lang-item">Telugu<span class="lc">TE</span></div>
+              <div class="lang-item">Tamil<span class="lc">TA</span></div>
+              <div class="lang-item">Bengali<span class="lc">BN</span></div>
+              <div class="lang-item">Marathi<span class="lc">MR</span></div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h4>Content Preferences</h4>
+            <div class="setting-row">
+              <div class="setting-info"><div class="st">Auto-translate lesson content</div><div class="sd">Machine-translate content not available in your language</div></div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><div class="st">Voice narration in Hindi</div><div class="sd">Enable text-to-speech for all lesson content</div></div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><div class="st">Download offline language pack</div><div class="sd">Hindi language pack — 48 MB — Enables full offline translation</div></div>
+              <div class="toggle off"></div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h4>Accessibility (WCAG 2.1 AA)</h4>
+            <div class="access-grid">
+              <div class="access-card">
+                <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+                <div><div class="at">High Contrast</div><div class="ad">WCAG AAA mode</div></div>
+                <div class="toggle off"></div>
+              </div>
+              <div class="access-card">
+                <div class="ico"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+                <div><div class="at">Screen Reader</div><div class="ad">ARIA support</div></div>
+                <div class="toggle off"></div>
+              </div>
+              <div class="access-card">
+                <div class="ico"><svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>
+                <div><div class="at">Large Text</div><div class="ad">120% scale</div></div>
+                <div class="toggle on"></div>
+              </div>
+              <div class="access-card">
+                <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg></div>
+                <div><div class="at">Voice Navigation</div><div class="ad">Hands-free use</div></div>
+                <div class="toggle off"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--ink-100);display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-family:var(--ff-display);font-size:16px;font-weight:600;color:var(--ink-900);letter-spacing:-.3px">Vidyapath Design Document</div>
+      <div style="font-size:12px;color:var(--ink-400);margin-top:3px">Version 1.0 · 9 Screens · WCAG 2.1 AA Compliant · Offline-First Architecture</div>
+    </div>
+    <div style="font-family:var(--ff-mono);font-size:10px;color:var(--ink-300);letter-spacing:1px;text-transform:uppercase">Confidential — Internal Use Only</div>
+  </div>
+</div>
+
+</body>
+</html>

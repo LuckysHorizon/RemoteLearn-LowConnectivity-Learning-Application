@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   VIDYAPATH — DESIGN SYSTEM TOKENS
+   Offline-First Educational PWA
+   ═══════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Primary — Ink Scale (Neutrals) ─────────────────────── */
+  --color-ink-900: #0d0f14;
+  --color-ink-800: #1a1d26;
+  --color-ink-700: #252835;
+  --color-ink-600: #363a4e;
+  --color-ink-500: #4e5268;
+  --color-ink-400: #6b7089;
+  --color-ink-300: #9196ae;
+  --color-ink-200: #c4c7d6;
+  --color-ink-100: #e8eaf0;
+  --color-ink-50:  #f4f5f8;
+  --color-ink-0:   #ffffff;
+
+  /* ── Accent — Jade (Actions, Success, Offline) ──────────── */
+  --color-jade-900: #0b2818;
+  --color-jade-800: #12432a;
+  --color-jade-700: #1a5e3c;
+  --color-jade-600: #227a4e;
+  --color-jade-500: #2d9966;
+  --color-jade-400: #45b880;
+  --color-jade-300: #72cca0;
+  --color-jade-200: #a8dec2;
+  --color-jade-100: #d5f0e4;
+  --color-jade-50:  #edf9f3;
+
+  /* ── Semantic — Amber (Warnings, Pending) ───────────────── */
+  --color-amber-600: #b45309;
+  --color-amber-500: #d97706;
+  --color-amber-400: #d97706;
+  --color-amber-200: #fcd34d;
+  --color-amber-100: #fef3c7;
+  --color-amber-50:  #fffbeb;
+
+  /* ── Semantic — Red (Errors, Wrong Answers) ─────────────── */
+  --color-red-600: #b91c1c;
+  --color-red-500: #dc2626;
+  --color-red-400: #ef4444;
+  --color-red-100: #fee2e2;
+  --color-red-50:  #fef2f2;
+
+  /* ── Semantic — Blue (Video, Info) ──────────────────────── */
+  --color-blue-600: #1d4ed8;
+  --color-blue-500: #2563eb;
+  --color-blue-400: #3b82f6;
+  --color-blue-100: #dbeafe;
+  --color-blue-50:  #eff6ff;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ── Border Radius ──────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 32px;
+  --radius-pill: 9999px;
+
+  /* ── Shadows ────────────────────────────────────────────── */
+  --shadow-sm:  0 1px 3px rgba(13,15,20,.08), 0 1px 2px rgba(13,15,20,.05);
+  --shadow-md:  0 4px 12px rgba(13,15,20,.1), 0 2px 6px rgba(13,15,20,.06);
+  --shadow-lg:  0 12px 32px rgba(13,15,20,.14), 0 4px 12px rgba(13,15,20,.08);
+  --shadow-xl:  0 24px 56px rgba(13,15,20,.18), 0 8px 24px rgba(13,15,20,.1);
+
+  /* ── Sidebar Width ──────────────────────────────────────── */
+  --sidebar-width: 240px;
+  --admin-sidebar-width: 220px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL STYLES
+   ═══════════════════════════════════════════════════════════════ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-800);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Focus Ring — WCAG 2.4.7 */
+  :focus-visible {
+    outline: 2px solid var(--color-jade-500);
+    outline-offset: 2px;
+  }
+
+  /* Reduced Motion — WCAG (system preference) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCESSIBILITY MODES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── High Contrast ──────────────────────────────────────────── */
+html.high-contrast {
+  --color-ink-50:  #f0f0f0;
+  --color-ink-100: #d0d0d0;
+  --color-ink-200: #a0a0a0;
+  --color-ink-300: #707070;
+  --color-ink-400: #505050;
+  --color-ink-500: #303030;
+  --color-ink-600: #1a1a1a;
+  --color-ink-700: #111111;
+  --color-ink-800: #0a0a0a;
+  --color-ink-900: #000000;
+  --color-ink-0:   #ffffff;
+
+  --color-jade-500: #00874a;
+  --color-jade-400: #00a85e;
+  --color-jade-600: #006b3b;
+  --color-jade-50:  #e0fff0;
+  --color-jade-100: #b5f0d5;
+
+  --color-amber-500: #c26a00;
+  --color-amber-400: #e07800;
+  --color-amber-50:  #fff5e0;
+
+  --color-red-500: #c00000;
+  --color-red-400: #e00000;
+  --color-red-50:  #ffe0e0;
+}
+
+html.high-contrast body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+html.high-contrast * {
+  border-color: currentColor !important;
+}
+
+html.high-contrast .bg-ink-900,
+html.high-contrast .bg-jade-500 {
+  font-weight: 600;
+}
+
+/* ── Large Text (120%) ─────────────────────────────────────── */
+html.large-text {
+  font-size: 120%;
+}
+
+html.large-text body {
+  line-height: 1.7;
+}
+
+/* ── Reduce Motion (manual toggle) ─────────────────────────── */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.reduce-motion .animate-spin,
+html.reduce-motion .animate-bounce,
+html.reduce-motion .animate-pulse {
+  animation: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════ */
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-body {
+  font-family: var(--font-body);
+}
+
+@utility font-mono-ui {
+  font-family: var(--font-mono);
+}
+
+/* Mono uppercase label style used throughout the design */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* Scrollbar styling for sidebar & content */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-200) transparent;
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
