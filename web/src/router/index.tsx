@@ -3,8 +3,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { ProtectedRoute, AdminRoute } from './guards';
 
+import { lazy } from 'react';
+
 // ── Public Pages ──────────────────────────────────────────────
-import { LandingPage } from '@/features/landing/pages/LandingPage';
+const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage').then(module => ({ default: module.LandingPage })));
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { OTPVerifyPage } from '@/features/auth/pages/OTPVerifyPage';

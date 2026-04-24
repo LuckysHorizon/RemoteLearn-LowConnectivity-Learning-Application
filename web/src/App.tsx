@@ -1,7 +1,7 @@
 import { RouterProvider } from 'react-router-dom';
 import { router } from '@/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
@@ -86,7 +86,9 @@ export default function App() {
       <OfflineIndicator />
       <OnlineStatusListener />
       <AuthInitializer />
-      <RouterProvider router={router} />
+      <React.Suspense fallback={<div className="min-h-screen bg-ink-900 flex items-center justify-center"><div className="w-8 h-8 border-2 border-jade-500 border-t-transparent rounded-full animate-spin"></div></div>}>
+        <RouterProvider router={router} />
+      </React.Suspense>
       <UpdateBanner />
     </QueryClientProvider>
   );
