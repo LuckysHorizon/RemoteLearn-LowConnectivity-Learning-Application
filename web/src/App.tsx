@@ -7,13 +7,17 @@ import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 import { UpdateBanner } from '@/components/common/UpdateBanner';
 import { OfflineIndicator } from '@/components/common/OfflineIndicator';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 // Initialize accessibility store on app load (applies persisted CSS classes)
 import '@/store/accessibilityStore';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,
+      staleTime: 10 * 60 * 1000,    // Data stays fresh for 10 minutes
+      gcTime: 30 * 60 * 1000,       // Keep unused data in cache for 30 minutes
+      refetchOnWindowFocus: false,   // Don't re-fetch when switching tabs
+      refetchOnMount: false,         // Don't re-fetch on every component mount
       retry: 1,
     },
   },
@@ -80,12 +84,19 @@ function AuthInitializer() {
   return null;
 }
 
+// Registers push subscription after login
+function PushNotificationRegistrar() {
+  usePushNotifications();
+  return null;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <OfflineIndicator />
       <OnlineStatusListener />
       <AuthInitializer />
+      <PushNotificationRegistrar />
       <React.Suspense fallback={<div className="min-h-screen bg-ink-900 flex items-center justify-center"><div className="w-8 h-8 border-2 border-jade-500 border-t-transparent rounded-full animate-spin"></div></div>}>
         <RouterProvider router={router} />
       </React.Suspense>

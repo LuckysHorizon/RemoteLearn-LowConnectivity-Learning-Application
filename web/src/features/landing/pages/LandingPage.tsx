@@ -65,6 +65,9 @@ export function LandingPage() {
           >
             <Logo variant="light" size="lg" showSubtitle={false} />
             <div className="flex items-center gap-2 md:gap-4">
+              <MotionLink to="/admin/login" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="hidden md:block">
+                <Button variant="ghost" size="sm" className="text-white/40 hover:text-white/70 text-xs">Admin Portal</Button>
+              </MotionLink>
               <MotionLink to="/login" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
                 <Button variant="ghost" size="sm" className="text-white/70 hover:text-white">Log in</Button>
               </MotionLink>
