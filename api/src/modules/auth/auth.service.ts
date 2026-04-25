@@ -33,12 +33,20 @@ export class AuthService {
 
     if (twilioClient && TWILIO_FROM) {
       // ✅ Production: send real SMS via Twilio
-      await twilioClient.messages.create({
-        body: `Your Vidyapath OTP is: ${otp}. Valid for 5 minutes. Do not share this with anyone.`,
-        from: TWILIO_FROM,
-        to: phone,
-      });
-      console.log(`📱 SMS OTP sent to ${phone}`);
+      try {
+        await twilioClient.messages.create({
+          body: `Your Vidyapath OTP is: ${otp}. Valid for 5 minutes. Do not share this with anyone.`,
+          from: TWILIO_FROM,
+          to: phone,
+        });
+        console.log(`📱 SMS OTP sent to ${phone}`);
+      } catch (twilioErr: unknown) {
+        // Log the error but don't crash — OTP is still stored in memory.
+        // In production ensure Render env vars TWILIO_ACCOUNT_SID / AUTH_TOKEN are correct.
+        console.error(`⚠️ Twilio SMS failed for ${phone}:`, (twilioErr as Error).message);
+        // Dev safety: print OTP to logs so it's still usable
+        console.log(`📱 [FALLBACK] OTP for ${phone}: ${otp}`);
+      }
     } else {
       // 🛠️ Development fallback: log to console
       console.log(`📱 [DEV] OTP for ${phone}: ${otp}`);
