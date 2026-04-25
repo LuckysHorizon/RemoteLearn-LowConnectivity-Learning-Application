@@ -1,12 +1,22 @@
 import { prisma } from '../../lib/prisma.js';
 import jwt from 'jsonwebtoken';
+import twilio from 'twilio';
 import type { Role } from '@prisma/client';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'vidyapath-dev-secret-key';
 const JWT_EXPIRES_IN = '1h';
 const REFRESH_EXPIRES_IN = '30d';
 
-// In-memory OTP store for development (use Redis/Twilio in production)
+// ── Twilio Setup ─────────────────────────────────────────────────
+const TWILIO_SID = process.env.TWILIO_ACCOUNT_SID;
+const TWILIO_TOKEN = process.env.TWILIO_AUTH_TOKEN;
+const TWILIO_FROM = process.env.TWILIO_PHONE_NUMBER;
+
+const twilioClient = TWILIO_SID && TWILIO_TOKEN
+  ? twilio(TWILIO_SID, TWILIO_TOKEN)
+  : null;
+
+// ── In-memory OTP store (5 min expiry) ───────────────────────────
 const otpStore = new Map<string, { otp: string; expiresAt: Date }>();
 
 export class AuthService {
@@ -20,7 +30,20 @@ export class AuthService {
       otp,
       expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 min
     });
-    console.log(`📱 OTP for ${phone}: ${otp}`);
+
+    if (twilioClient && TWILIO_FROM) {
+      // ✅ Production: send real SMS via Twilio
+      await twilioClient.messages.create({
+        body: `Your Vidyapath OTP is: ${otp}. Valid for 5 minutes. Do not share this with anyone.`,
+        from: TWILIO_FROM,
+        to: phone,
+      });
+      console.log(`📱 SMS OTP sent to ${phone}`);
+    } else {
+      // 🛠️ Development fallback: log to console
+      console.log(`📱 [DEV] OTP for ${phone}: ${otp}`);
+    }
+
     return { sent: true };
   }
 
